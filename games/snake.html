@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Змейка</title>
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      touch-action: none;
+      color: white;
+      font-family: 'Arial', sans-serif;
+      overflow: hidden;
+    }
+
+    .game-container {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .score {
+      font-size: 24px;
+      font-weight: bold;
+      color: #00ff88;
+      text-shadow: 0 0 10px #00ff88;
+      margin-bottom: 10px;
+    }
+
+    .speed {
+      font-size: 16px;
+      color: #ffaa00;
+      margin-bottom: 20px;
+    }
+
+    canvas {
+      border: 3px solid #00ff88;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+      background: #0f3460;
+    }
+
+    .controls-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 25px;
+      gap: 40px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-areas:
+        ". up ."
+        "left . right"
+        ". down .";
+      gap: 8px;
+      transform: translateX(-15px);
+    }
+
+    .control-btn {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(145deg, #1a1a2e, #16213e);
+      color: #00ff88;
+      border: 2px solid #00ff88;
+      border-radius: 50%;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+      transition: all 0.2s;
+    }
+
+    .control-btn:active {
+      transform: scale(0.9);
+      box-shadow: 0 0 25px rgba(0, 255, 136, 0.6);
+    }
+
+    #up { grid-area: up; }
+    #left { grid-area: left; }
+    #right { grid-area: right; }
+    #down { grid-area: down; }
+
+    .game-over {
+      position: absolute;
+      background: rgba(10, 25, 47, 0.95);
+      padding: 30px;
+      border: 3px solid #ff0066;
+      border-radius: 20px;
+      text-align: center;
+      display: none;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 30px rgba(255, 0, 102, 0.4);
+    }
+
+    .game-over h2 {
+      color: #ff0066;
+      font-size: 32px;
+      margin-bottom: 15px;
+      text-shadow: 0 0 10px #ff0066;
+    }
+
+    .restart-btn {
+      background: linear-gradient(145deg, #ff0066, #ff0088);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      margin-top: 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 0 20px rgba(255, 0, 102, 0.4);
+      transition: all 0.3s;
+    }
+
+    .restart-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(255, 0, 102, 0.6);
+    }
+
+    .speed-bar {
+      width: 300px;
+      height: 10px;
+      background: #0f3460;
+      border-radius: 5px;
+      margin: 10px auto;
+      overflow: hidden;
+    }
+
+    .speed-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #ffaa00);
+      border-radius: 5px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+
+    .instructions {
+      margin-top: 15px;
+      color: #8892b0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game-container">
+    <div class="header">
+      <h1 style="color: #00ff88; text-shadow: 0 0 15px #00ff88;"> ЗМЕЙКА</h1>
+      <div class="score">Счёт: <span id="score">0</span></div>
+      <div class="speed">Скорость: <span id="speedLevel">1</span></div>
+      <div class="speed-bar">
+        <div class="speed-fill" id="speedFill"></div>
+      </div>
+    </div>
+    
+    <canvas width="400" height="400" id="game"></canvas>
+    
+    <div class="instructions">
+      Используйте стрелки или кнопки для управления
+    </div>
+    
+    <div class="controls-container">
+      <div class="controls">
+        <button class="control-btn" id="up">↑</button>
+        <button class="control-btn" id="left">←</button>
+        <button class="control-btn" id="right">→</button>
+        <button class="control-btn" id="down">↓</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-over" id="gameOver">
+    <h2>ИГРА ОКОНЧЕНА!</h2>
+    <p style="font-size: 20px; margin: 10px 0;">Ваш счёт: <span id="finalScore" style="color: #00ff88;">0</span></p>
+    <p style="font-size: 16px; color: #ffaa00;">Максимальная скорость: <span id="maxSpeed">1</span></p>
+    <button class="restart-btn" id="restartBtn">ИГРАТЬ СНОВА</button>
+  </div>
+
+  <script>
+    var canvas = document.getElementById('game');
+    var context = canvas.getContext('2d');
+    var grid = 16;
+    var count = 0;
+    var gameRunning = true;
+    var baseSpeed = 15;
+    var currentSpeed = baseSpeed;
+    var applesEaten = 0;
+    var maxSpeedReached = 1;
+    
+    var snake = {
+      x: 160,
+      y: 160,
+      dx: grid,
+      dy: 0,
+      cells: [],
+      maxCells: 3
+    };
+    
+    var apple = {
+      x: 320,
+      y: 320
+    };
+
+    var gameOverElement = document.getElementById('gameOver');
+    var finalScoreElement = document.getElementById('finalScore');
+    var scoreElement = document.getElementById('score');
+    var speedLevelElement = document.getElementById('speedLevel');
+    var speedFillElement = document.getElementById('speedFill');
+    var maxSpeedElement = document.getElementById('maxSpeed');
+    var restartBtn = document.getElementById('restartBtn');
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min)) + min;
+    }
+
+    function updateSpeed() {
+      applesEaten = snake.maxCells - 3;
+      scoreElement.textContent = applesEaten;
+      
+      var speedLevel = Math.floor(applesEaten / 3) + 1;
+      currentSpeed = Math.max(3, baseSpeed - speedLevel);
+      speedLevelElement.textContent = speedLevel;
+      
+      var speedProgress = (applesEaten % 3) * 33.33;
+      speedFillElement.style.width = speedProgress + '%';
+      
+      maxSpeedReached = Math.max(maxSpeedReached, speedLevel);
+    }
+
+    function showGameOver() {
+      finalScoreElement.textContent = applesEaten;
+      maxSpeedElement.textContent = maxSpeedReached;
+      gameOverElement.style.display = 'block';
+      gameRunning = false;
+    }
+
+    function resetGame() {
+      snake.x = 160;
+      snake.y = 160;
+      snake.cells = [];
+      snake.maxCells = 3;
+      snake.dx = grid;
+      snake.dy = 0;
+      apple.x = getRandomInt(0, 25) * grid;
+      apple.y = getRandomInt(0, 25) * grid;
+      applesEaten = 0;
+      currentSpeed = baseSpeed;
+      maxSpeedReached = 1;
+      gameOverElement.style.display = 'none';
+      gameRunning = true;
+      updateSpeed();
+    }
+
+    function loop() {
+      requestAnimationFrame(loop);
+      
+      if (!gameRunning) return;
+      
+      if (++count < currentSpeed) {
+        return;
+      }
+      count = 0;
+      
+      context.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Рисуем сетку
+      context.strokeStyle = 'rgba(0, 255, 136, 0.1)';
+      context.lineWidth = 1;
+      for (var x = 0; x < canvas.width; x += grid) {
+        context.beginPath();
+        context.moveTo(x, 0);
+        context.lineTo(x, canvas.height);
+        context.stroke();
+      }
+      for (var y = 0; y < canvas.height; y += grid) {
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(canvas.width, y);
+        context.stroke();
+      }
+
+      snake.x += snake.dx;
+      snake.y += snake.dy;
+
+      if (snake.x < 0 || snake.x >= canvas.width || snake.y < 0 || snake.y >= canvas.height) {
+        showGameOver();
+        return;
+      }
+
+      snake.cells.unshift({ x: snake.x, y: snake.y });
+      if (snake.cells.length > snake.maxCells) {
+        snake.cells.pop();
+      }
+
+      // Рисуем яблоко
+      context.fillStyle = '#ff0066';
+      context.beginPath();
+      context.arc(apple.x + grid/2, apple.y + grid/2, grid/2 - 2, 0, Math.PI * 2);
+      context.fill();
+      context.shadowColor = '#ff0066';
+      context.shadowBlur = 10;
+      context.fill();
+      context.shadowBlur = 0;
+
+      // Рисуем змейку
+      snake.cells.forEach(function (cell, index) {
+        if (index === 0) {
+          // Голова
+          context.fillStyle = '#00ff88';
+          context.beginPath();
+          context.arc(cell.x + grid/2, cell.y + grid/2, grid/2, 0, Math.PI * 2);
+          context.fill();
+          context.shadowColor = '#00ff88';
+          context.shadowBlur = 15;
+          context.fill();
+          context.shadowBlur = 0;
+          
+          // Глаза
+          context.fillStyle = '#1a1a2e';
+          var eyeSize = 3;
+          var eyeOffset = 4;
+          if (snake.dx > 0) {
+            context.fillRect(cell.x + grid - eyeOffset, cell.y + eyeOffset, eyeSize, eyeSize);
+            context.fillRect(cell.x + grid - eyeOffset, cell.y + grid - eyeOffset - eyeSize, eyeSize, eyeSize);
+          } else if (snake.dx < 0) {
+            context.fillRect(cell.x + eyeOffset - eyeSize, cell.y + eyeOffset, eyeSize, eyeSize);
+            context.fillRect(cell.x + eyeOffset - eyeSize, cell.y + grid - eyeOffset - eyeSize, eyeSize, eyeSize);
+          } else if (snake.dy > 0) {
+            context.fillRect(cell.x + eyeOffset, cell.y + grid - eyeOffset - eyeSize, eyeSize, eyeSize);
+            context.fillRect(cell.x + grid - eyeOffset - eyeSize, cell.y + grid - eyeOffset - eyeSize, eyeSize, eyeSize);
+          } else {
+            context.fillRect(cell.x + eyeOffset, cell.y + eyeOffset, eyeSize, eyeSize);
+            context.fillRect(cell.x + grid - eyeOffset - eyeSize, cell.y + eyeOffset, eyeSize, eyeSize);
+          }
+        } else {
+          // Тело
+          var progress = index / snake.cells.length;
+          var r = Math.floor(0 + (0 * progress));
+          var g = Math.floor(255 + (100 * progress));
+          var b = Math.floor(136 + (50 * progress));
+          context.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          context.beginPath();
+          context.arc(cell.x + grid/2, cell.y + grid/2, grid/2 - 1, 0, Math.PI * 2);
+          context.fill();
+        }
+        
+        if (cell.x === apple.x && cell.y === apple.y) {
+          snake.maxCells++;
+          apple.x = getRandomInt(0, 25) * grid;
+          apple.y = getRandomInt(0, 25) * grid;
+          updateSpeed();
+        }
+        
+        for (var i = index + 1; i < snake.cells.length; i++) {
+          if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) {
+            showGameOver();
+            return;
+          }
+        }
+      });
+    }
+
+    function changeDirection(dx, dy) {
+      if (!gameRunning) return;
+      
+      if (snake.dx === 0 && dx !== 0) {
+        snake.dx = dx;
+        snake.dy = dy;
+      } else if (snake.dy === 0 && dy !== 0) {
+        snake.dx = dx;
+        snake.dy = dy;
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.which === 37 && snake.dx === 0) {
+        changeDirection(-grid, 0);
+      } else if (e.which === 38 && snake.dy === 0) {
+        changeDirection(0, -grid);
+      } else if (e.which === 39 && snake.dx === 0) {
+        changeDirection(grid, 0);
+      } else if (e.which === 40 && snake.dy === 0) {
+        changeDirection(0, grid);
+      } else if (e.which === 32) {
+        if (!gameRunning) {
+          resetGame();
+        }
+      }
+    });
+
+    document.getElementById('up').addEventListener('click', function() {
+      changeDirection(0, -grid);
+    });
+    document.getElementById('left').addEventListener('click', function() {
+      changeDirection(-grid, 0);
+    });
+    document.getElementById('right').addEventListener('click', function() {
+      changeDirection(grid, 0);
+    });
+    document.getElementById('down').addEventListener('click', function() {
+      changeDirection(0, grid);
+    });
+
+    restartBtn.addEventListener('click', resetGame);
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    });
+
+    canvas.addEventListener('touchmove', function(e) {
+      e.preventDefault();
+    });
+
+    canvas.addEventListener('touchend', function(e) {
+      e.preventDefault();
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      
+      const diffX = touchEndX - touchStartX;
+      const diffY = touchEndY - touchStartY;
+      
+      if (Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX > 0 && snake.dx === 0) {
+          changeDirection(grid, 0);
+        } else if (diffX < 0 && snake.dx === 0) {
+          changeDirection(-grid, 0);
+        }
+      } else {
+        if (diffY > 0 && snake.dy === 0) {
+          changeDirection(0, grid);
+        } else if (diffY < 0 && snake.dy === 0) {
+          changeDirection(0, -grid);
+        }
+      }
+    });
+
+    // Инициализация
+    updateSpeed();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+
+</html>

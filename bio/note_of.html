@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML дневник</title>
+    <meta name="description" content="Мой дневник о том как я изучаю html">
+    <style>
+        body {
+            background-color: black;
+            color: white;
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+    
+        h2, h4 {
+            color: #55ff66;
+        }
+        
+        .quote-box {
+            background-color: #222200;
+            border: 2px solid yellow;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            font-style: italic;
+            color: yellow;
+            position: relative;
+        }
+        
+        .quote-box::before {
+            content: '"';
+            font-size: 48px;
+            color: yellow;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            opacity: 0.7;
+        }
+            
+    .update {
+        text-align: center;
+        background-color: #000033;
+        border: 4px solid blue;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 25px 0;
+        font-style: italic;
+        color: blue;
+        position: relative;
+    }
+    
+    .update::before {
+        content: 'update';
+        font-size: 16px;
+        color: blue;
+        position: absolute;
+        top: -12px;
+        left: 20px;
+        background: black;
+        border: 2px solid blue;
+        padding: 0 10px;
+        font-weight: bold;
+    }        
+
+        .text {
+            color: #55ff66;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-snake, .btn-pong {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 16px;
+            background-color: transparent;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            cursor: pointer;
+            flex: 0 1 auto;
+        }
+        
+        .btn-snake {
+            color: #aa0033;
+            border: 2px solid #aa0033;
+        }
+        
+        .btn-snake:hover {
+            background-color: #aa0033;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .btn-pong {
+            color: #3300aa;
+            border: 2px solid #3300aa;
+        }
+        
+        .btn-pong:hover {
+            background-color: #3300aa;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        /* Медиа-запросы для адаптивности */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .btn-snake, .btn-pong {
+                width: 100%;
+                max-width: 250px;
+                margin: 0;
+            }
+            
+            .update {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .btn-snake, .btn-pong {
+                font-size: 14px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Hello world!</h2>
+    <h4>Начал я значит html изучать и задался вопросом:</h4>
+    
+    <div class="quote-box">
+        А для чего вообще можно использовать html помимо банальных сайтов с информацией или файлами?
+    </div>
+    
+    <h4>и решил создать игрухи какие-нибудь. До этого я немного делал плагины для майнкрафта на джаве и тг ботов на пайтоне, так что думаю с изучением HTML у меня не будет трудностей</h4>
+    
+    <div class="update">зря я так думал</div>
+    
+    <h4>
+        html на самом деле довольно сложен в понимании, по крайней мере его интеграционные языки (css и js). js пока что я даже не затрагивал, т.к. делаю пока что только фронт и жс для этого не особо важен, но я уже замучался постоянно вводить эти "style=color:" для почти каждого, с**а, объекта. вообщем, когда доделаю 1 игру, напишу.
+    <h4>
+    
+    <div class="update">
+        Змейка и Пинг-Понг готовы
+        <div class="button-group">
+            <a href="https://ghtube.github.io/games/snake.html" class="btn-snake">Змейка</a>
+            <a href="https://ghtube.github.io/games/pong.html" class="btn-pong">Пинг-Понг</a>
+        </div>
+    </div>
+    <div class="quote-box">Заранее сорян мобильным юзерам, но я не смог сделать норм управление для пинг понга на телефон, так как чтобы сделать его на двоих надо как-то сделать мультикасания, а я не знаю как. А если делать на одного то это попросту не интересно.</div>
+    <h4>За основу кода спасибо <a href="https://thecode.media/ping-pong/">журналу "код"</a>, а за дизайн спасибо друзьям которые шарят в нём и научили меня. дизайн сайта я оставлю таким же просто потомучто не хочется менять.</h4>
+    
+</body>
+</html>
